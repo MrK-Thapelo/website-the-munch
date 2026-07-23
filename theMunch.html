@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>the munch — munch and get munched</title>
+<meta name="description" content="the munch — a vibrant restaurant in Mankweng Township serving fresh bakes, coffee, kotas, burgers and grills. Order online for pickup.">
+<meta name="theme-color" content="#1E3A2B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.85em' font-size='85'%3E%F0%9F%8D%94%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Karla:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1E3A2B;
+    --ink-soft:#16291F;
+    --paper:#EBE6CD;
+    --paper-soft:#DBCFA0;
+    --lime:#62C232;
+    --brown:#8B4513;
+    --brown-dark:#6B3410;
+    --text-on-paper:var(--ink);
+    --muted-on-paper:#5A5240;
+    --text-on-ink:var(--paper);
+    --muted-on-ink:#A8AD8F;
+    --font-display:'Bungee', system-ui, sans-serif;
+    --font-body:'Karla', system-ui, sans-serif;
+    --font-mono:'Space Mono', 'Courier New', monospace;
+    --radius:14px;
+    --shadow:0 6px 18px rgba(30,58,43,0.18);
+  }
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:var(--font-body);
+    background:var(--paper);
+    color:var(--text-on-paper);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{ margin:0; font-family:var(--font-display); font-weight:400; line-height:1.05; }
+  p{ margin:0; }
+  ul{ margin:0; padding:0; list-style:none; }
+  button{ font-family:inherit; cursor:pointer; }
+  a{ color:inherit; text-decoration:none; }
+  img{ max-width:100%; display:block; }
+ 
+  /* Two-tone ring (cream + dark green) so focus is visible against every
+     background in this palette — cream reads on dark green/brown, dark green
+     reads on cream/white/lime. At least one ring passes contrast everywhere. */
+  :focus-visible{
+    outline:2px solid var(--paper);
+    outline-offset:2px;
+    box-shadow:0 0 0 5px var(--ink);
+    border-radius:4px;
+  }
+ 
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+  }
+ 
+  /* ---------- Layout shells ---------- */
+  .page{ display:none; }
+  .page.active{ display:block; animation:fadeIn .35s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+ 
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 20px; }
+ 
+  /* ---------- Top nav ---------- */
+  .topnav{
+    position:sticky; top:0; z-index:40;
+    background:var(--ink);
+    border-bottom:3px solid var(--lime);
+  }
+  .nav-inner{
+    max-width:1080px; margin:0 auto; padding:12px 20px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+  }
+  .brand{
+    background:none; border:none; color:var(--text-on-ink);
+    font-family:var(--font-display); font-size:1.15rem; letter-spacing:0.5px;
+    padding:4px 0;
+  }
+  .nav-links{ display:flex; gap:4px; }
+  .nav-link{
+    background:none; border:none; color:var(--muted-on-ink);
+    font-family:var(--font-body); font-weight:700; font-size:0.92rem;
+    padding:10px 12px; border-radius:8px; letter-spacing:0.2px;
+    transition:color .15s ease, background .15s ease;
+  }
+  .nav-link:hover{ color:var(--text-on-ink); background:rgba(235,230,205,0.08); }
+  .nav-link.active{ color:var(--ink); background:var(--lime); }
+  .cart-btn{
+    position:relative;
+    background:var(--brown); color:var(--text-on-ink); border:none;
+    width:42px; height:42px; border-radius:10px; font-size:1.1rem;
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .15s ease;
+  }
+  .cart-btn:hover{ transform:translateY(-2px); }
+  .cart-badge{
+    position:absolute; top:-6px; right:-6px;
+    background:var(--lime); color:var(--ink);
+    font-family:var(--font-mono); font-weight:700; font-size:0.7rem;
+    min-width:20px; height:20px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center; padding:0 4px;
+    border:2px solid var(--ink);
+  }
+  .cart-badge.pulse{ animation:pulse .4s ease; }
+  @keyframes pulse{ 0%{transform:scale(1);} 40%{transform:scale(1.35);} 100%{transform:scale(1);} }
+ 
+  @media (max-width:640px){
+    .nav-link span.full{ display:none; }
+    .brand{ font-size:1rem; }
+  }
+ 
+  /* ---------- Hero (signature: scattered order-ticket chips) ---------- */
+  .hero{
+    position:relative;
+    background:var(--ink);
+    color:var(--text-on-ink);
+    padding:64px 20px 96px;
+    overflow:hidden;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(98,194,50,0.16), transparent 40%),
+      radial-gradient(circle at 85% 75%, rgba(139,69,19,0.18), transparent 40%);
+  }
+  .hero-inner{
+    max-width:1080px; margin:0 auto; position:relative; z-index:2;
+    display:flex; flex-direction:column; align-items:center; text-align:center; gap:18px;
+  }
+  .hero-eyebrow{
+    font-family:var(--font-mono); text-transform:uppercase; letter-spacing:2px;
+    font-size:0.78rem; color:var(--lime); font-weight:700;
+  }
+  .hero-title{
+    font-size:clamp(2.6rem, 9vw, 5.2rem);
+    letter-spacing:1px;
+  }
+  .hero-slogan{
+    font-family:var(--font-mono); font-weight:700; text-transform:uppercase;
+    letter-spacing:3px; font-size:0.85rem; color:var(--lime);
+    border-top:1px dashed var(--muted-on-ink); border-bottom:1px dashed var(--muted-on-ink);
+    padding:8px 0;
+  }
+  .hero-desc{
+    max-width:560px; color:var(--muted-on-ink); font-size:1.02rem; line-height:1.55;
+  }
+  .hero-actions{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:6px; }
+ 
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    font-family:var(--font-body); font-weight:800; font-size:0.95rem;
+    padding:14px 24px; border-radius:10px; border:none;
+    transition:transform .15s ease, box-shadow .15s ease;
+    letter-spacing:0.2px;
+  }
+  .btn:hover{ transform:rotate(-1deg) translateY(-2px); }
+  .btn:active{ transform:scale(0.97); }
+  .btn-primary{ background:var(--lime); color:var(--text-on-ink); box-shadow:var(--shadow); }
+  .btn-ghost{ background:transparent; color:var(--text-on-ink); border:2px solid var(--muted-on-ink); }
+  .btn-ghost:hover{ border-color:var(--text-on-ink); }
+  .btn-outline{ background:transparent; color:var(--brown); border:2px solid var(--lime); }
+  .btn-block{ width:100%; }
+ 
+  .hero-hours{
+    margin-top:8px; display:flex; align-items:center; gap:8px;
+    font-family:var(--font-mono); font-size:0.85rem; color:var(--muted-on-ink);
+  }
+  .hours-status{
+    font-weight:700; padding:3px 10px; border-radius:20px; font-size:0.75rem;
+    text-transform:uppercase; letter-spacing:1px;
+  }
+  .hours-status.open{ background:var(--lime); color:var(--ink); }
+  .hours-status.closed{ background:var(--brown); color:var(--text-on-ink); }
+ 
+  .ticket-field{
+    position:absolute; inset:0; z-index:1; pointer-events:none;
+  }
+  .ticket{
+    position:absolute;
+    background:var(--paper);
+    color:var(--text-on-paper);
+    font-family:var(--font-mono);
+    font-size:0.72rem;
+    padding:8px 10px 10px;
+    border-radius:3px;
+    box-shadow:0 8px 16px rgba(0,0,0,0.35);
+    border-top:2px dashed var(--lime);
+    opacity:0;
+  }
+  .ticket b{ display:block; font-size:0.8rem; margin-top:2px; color:var(--brown); }
+  @media (prefers-reduced-motion: no-preference){
+    .ticket{ animation:ticketIn .5s ease forwards; }
+  }
+  @media (prefers-reduced-motion: reduce){ .ticket{ opacity:1; } }
+  @keyframes ticketIn{ from{ opacity:0; transform:translateY(14px) rotate(var(--rot,0deg)) scale(0.9); } to{ opacity:1; transform:translateY(0) rotate(var(--rot,0deg)) scale(1); } }
+ 
+  .t1{ top:6%; left:4%; --rot:-8deg; transform:rotate(-8deg); animation-delay:.05s; }
+  .t2{ top:12%; right:5%; --rot:6deg; transform:rotate(6deg); animation-delay:.15s; }
+  .t3{ bottom:10%; left:8%; --rot:5deg; transform:rotate(5deg); animation-delay:.25s; }
+  .t4{ bottom:6%; right:7%; --rot:-6deg; transform:rotate(-6deg); animation-delay:.35s; }
+  .t5{ top:48%; left:1%; --rot:-4deg; transform:rotate(-4deg); animation-delay:.45s; display:none; }
+  .t6{ top:50%; right:1%; --rot:4deg; transform:rotate(4deg); animation-delay:.55s; display:none; }
+  @media (min-width:900px){ .t5,.t6{ display:block; } }
+  @media (max-width:640px){ .t1,.t2,.t3,.t4{ font-size:0.62rem; padding:6px 8px 8px; } .t1{left:2%; top:4%;} .t2{right:2%; top:8%;} .t3{left:3%; bottom:4%;} .t4{right:3%; bottom:2%;} }
+ 
+  /* ---------- Ticket-ribbon section dividers (signature reused) ---------- */
+  .ribbon{
+    display:inline-block; background:var(--ink); color:var(--text-on-ink);
+    font-family:var(--font-display); font-size:1.3rem; letter-spacing:0.5px;
+    padding:10px 22px 12px;
+    clip-path:polygon(0 0,100% 0,100% 78%,96% 100%,92% 78%,88% 100%,84% 78%,80% 100%,76% 78%,72% 100%,68% 78%,64% 100%,60% 78%,56% 100%,52% 78%,48% 100%,44% 78%,40% 100%,36% 78%,32% 100%,28% 78%,24% 100%,20% 78%,16% 100%,12% 78%,8% 100%,4% 78%,0 100%);
+    margin-bottom:22px;
+  }
+ 
+  /* ---------- Popular section ---------- */
+  .popular-section{ padding:56px 20px; max-width:1080px; margin:0 auto; }
+  .popular-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:16px; margin-bottom:26px;
+  }
+  .pop-card{
+    background:var(--paper-soft); border-radius:var(--radius); padding:18px;
+    box-shadow:var(--shadow); display:flex; flex-direction:column; gap:8px;
+    border:1px solid rgba(30,58,43,0.06);
+  }
+  .pop-card h4{ font-family:var(--font-body); font-weight:800; font-size:1.02rem; }
+  .pop-card p{ font-size:0.88rem; color:var(--muted-on-paper); line-height:1.4; flex-grow:1; }
+  .pop-price{ font-family:var(--font-mono); font-weight:700; color:var(--brown); }
+  .quick-add-btn{
+    background:var(--ink); color:var(--text-on-ink); border:none; border-radius:8px;
+    padding:9px 12px; font-weight:700; font-size:0.85rem; transition:transform .15s ease;
+  }
+  .quick-add-btn:hover{ transform:translateY(-2px); }
+  .center{ text-align:center; }
+ 
+  /* ---------- Menu page ---------- */
+  .menu-header{ max-width:1080px; margin:0 auto; padding:40px 20px 10px; text-align:center; }
+  .menu-header h1{ font-size:clamp(2rem,6vw,2.8rem); }
+  .menu-header p{ color:var(--muted-on-paper); margin-top:8px; }
+  .est-legend{
+    font-family:var(--font-mono); font-size:0.75rem; color:var(--muted-on-paper);
+    margin-top:10px; display:inline-block; background:var(--paper-soft); padding:6px 12px; border-radius:8px;
+  }
+ 
+  .cat-tabs{
+    position:sticky; top:65px; z-index:30;
+    background:var(--paper); border-bottom:2px solid var(--paper-soft);
+    display:flex; gap:8px; overflow-x:auto; padding:14px 20px;
+    scrollbar-width:none;
+  }
+  .cat-tabs::-webkit-scrollbar{ display:none; }
+  .cat-tab-btn{
+    flex:0 0 auto; background:var(--paper-soft); border:2px solid transparent; color:var(--text-on-paper);
+    font-weight:700; font-size:0.85rem; padding:9px 16px; border-radius:30px; white-space:nowrap;
+    transition:border-color .15s ease;
+  }
+  .cat-tab-btn:hover{ border-color:var(--lime); }
+  .cat-tab-btn.active{ background:var(--ink); border-color:var(--ink); color:var(--text-on-ink); }
+ 
+  .menu-categories{ max-width:1080px; margin:0 auto; padding:10px 20px 60px; }
+  .menu-category{ display:none; padding-top:28px; scroll-margin-top:150px; }
+  .menu-category.active{ display:block; animation:fadeIn .3s ease; }
+  .menu-subcategory{ margin-bottom:34px; }
+  .sub-title{ font-family:var(--font-body); font-weight:800; font-size:1.1rem; margin-bottom:4px; }
+  .sub-note{ font-family:var(--font-mono); font-size:0.74rem; color:var(--muted-on-paper); margin-bottom:12px; display:block; }
+ 
+  .items-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; }
+  .item-card{
+    background:#fff; border-radius:var(--radius); padding:16px; box-shadow:var(--shadow);
+    border:1px solid rgba(30,58,43,0.06); display:flex; flex-direction:column; gap:10px;
+  }
+  .item-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .item-name{ font-family:var(--font-body); font-weight:800; font-size:0.98rem; }
+  .item-price{ font-family:var(--font-mono); font-weight:700; color:var(--brown); white-space:nowrap; }
+  .item-note{ font-family:var(--font-mono); font-size:0.68rem; color:var(--muted-on-paper); margin-top:-6px; }
+ 
+  .rank-dots{ display:inline-flex; gap:3px; margin-left:8px; vertical-align:middle; }
+  .rank-dots span{ width:6px; height:6px; border-radius:50%; background:var(--paper-soft); border:1px solid var(--muted-on-paper); }
+  .rank-dots span.filled{ background:var(--brown); border-color:var(--brown-dark); }
+ 
+  .flavor-select{
+    font-family:var(--font-body); font-size:0.85rem; padding:9px 10px; border-radius:8px;
+    border:2px solid var(--paper-soft); background:var(--paper); color:var(--text-on-paper);
+  }
+  .option-row{ display:flex; flex-wrap:wrap; gap:6px; }
+  .opt-pill{
+    font-family:var(--font-mono); font-size:0.74rem; background:var(--paper);
+    border:2px solid var(--paper-soft); color:var(--text-on-paper);
+    padding:6px 10px; border-radius:20px; transition:all .15s ease;
+  }
+  .opt-pill.selected{ background:var(--ink); border-color:var(--ink); color:var(--text-on-ink); }
+  .addon-row{ display:flex; flex-direction:column; gap:5px; background:var(--paper); padding:8px 10px; border-radius:8px; }
+  .addon-chk{ font-size:0.8rem; display:flex; align-items:center; gap:6px; }
+  .addon-chk input{ accent-color:var(--lime); }
+  .add-btn{
+    margin-top:auto; background:var(--lime); color:var(--text-on-ink); border:none;
+    padding:11px; border-radius:8px; font-weight:800; font-size:0.88rem;
+    transition:transform .15s ease;
+  }
+  .add-btn:hover{ transform:rotate(-1deg) translateY(-1px); }
+ 
+  /* ---------- About page ---------- */
+  .about-wrap{ max-width:1080px; margin:0 auto; padding:48px 20px 70px; }
+  .about-wrap > h1{ font-size:clamp(2rem,6vw,2.8rem); margin-bottom:18px; }
+  .about-text{
+    background:#fff; border-radius:var(--radius); padding:22px; box-shadow:var(--shadow);
+    font-size:1.02rem; line-height:1.6; margin-bottom:32px; border-left:4px solid var(--lime);
+  }
+  .contact-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; }
+  .contact-card{ background:#fff; border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); }
+  .contact-card h3{ font-family:var(--font-body); font-weight:800; margin-bottom:12px; font-size:1.02rem; }
+  .contact-card iframe{ width:100%; height:220px; border:0; border-radius:8px; margin-top:10px; }
+  .contact-link{ display:flex; align-items:center; gap:8px; padding:10px 0; font-weight:700; border-bottom:1px solid var(--paper-soft); }
+  .contact-link:last-child{ border-bottom:none; }
+  .hours-row{ display:flex; justify-content:space-between; padding:6px 0; font-family:var(--font-mono); font-size:0.85rem; border-bottom:1px dashed var(--paper-soft); }
+  .hours-row:last-child{ border-bottom:none; }
+  .hours-row.today{ color:var(--brown); font-weight:700; }
+ 
+  /* ---------- Footer ---------- */
+  footer{ background:var(--ink); color:var(--muted-on-ink); padding:34px 20px; text-align:center; font-size:0.85rem; }
+  footer .foot-brand{ font-family:var(--font-display); color:var(--text-on-ink); font-size:1.1rem; margin-bottom:6px; display:block; }
+ 
+  /* ---------- Cart drawer ---------- */
+  .cart-overlay{
+    position:fixed; inset:0; background:rgba(30,58,43,0.55); z-index:50;
+    opacity:0; pointer-events:none; transition:opacity .2s ease;
+  }
+  .cart-overlay.show{ opacity:1; pointer-events:auto; }
+  .cart-drawer{
+    position:fixed; top:0; right:0; height:100%; width:min(400px,100%);
+    background:var(--paper); z-index:51; box-shadow:-8px 0 24px rgba(0,0,0,0.25);
+    display:flex; flex-direction:column;
+    transform:translateX(105%); transition:transform .25s ease;
+  }
+  .cart-drawer.show{ transform:translateX(0); }
+  .cart-header{ display:flex; justify-content:space-between; align-items:center; padding:18px 20px; border-bottom:2px solid var(--paper-soft); }
+  .cart-header h3{ font-family:var(--font-body); font-weight:800; font-size:1.1rem; }
+  .cart-header button{ background:none; border:none; font-size:1.2rem; color:var(--text-on-paper); }
+  .cart-items{ flex:1; overflow-y:auto; padding:14px 20px; }
+  .empty-cart{ color:var(--muted-on-paper); font-size:0.9rem; text-align:center; margin-top:40px; }
+  .cart-line{ display:flex; justify-content:space-between; gap:10px; padding:12px 0; border-bottom:1px dashed var(--paper-soft); }
+  .cart-line-name{ font-weight:700; font-size:0.9rem; display:block; }
+  .cart-line-addons{ font-size:0.75rem; color:var(--muted-on-paper); display:block; }
+  .cart-line-price{ font-family:var(--font-mono); font-size:0.78rem; color:var(--brown); display:block; margin-top:4px; }
+  .cart-line-actions{ display:flex; align-items:center; gap:6px; flex-shrink:0; }
+  .qty-btn{ width:26px; height:26px; border-radius:6px; border:1px solid var(--paper-soft); background:#fff; font-weight:700; }
+  .remove-btn{ background:none; border:none; color:var(--brown); font-size:0.9rem; margin-left:4px; }
+  .cart-footer{ padding:16px 20px 20px; border-top:2px solid var(--paper-soft); display:flex; flex-direction:column; gap:10px; }
+  .cart-total-row{ display:flex; justify-content:space-between; font-family:var(--font-mono); font-weight:700; font-size:1.05rem; }
+  .cart-footer input, .cart-footer textarea{
+    font-family:var(--font-body); font-size:0.9rem; padding:10px 12px; border-radius:8px;
+    border:2px solid var(--paper-soft); background:#fff; color:var(--text-on-paper); resize:none;
+  }
+ 
+  .mobile-cart-bar{
+    display:none; position:fixed; left:14px; right:14px; bottom:14px; z-index:35;
+    background:var(--ink); color:var(--text-on-ink); border-radius:12px; padding:14px 18px;
+    align-items:center; justify-content:space-between; font-weight:800; box-shadow:0 8px 20px rgba(0,0,0,0.3);
+  }
+  .mobile-cart-bar span.arrow{ color:var(--lime); }
+  @media (max-width:760px){ .mobile-cart-bar.visible{ display:flex; } }
+</style>
+</head>
+<body>
+ 
+<header class="topnav">
+  <div class="nav-inner">
+    <button class="brand" onclick="switchPage('page-home')">the munch</button>
+    <nav class="nav-links" aria-label="Main">
+      <button class="nav-link active" data-page="page-home" onclick="switchPage('page-home')">Home</button>
+      <button class="nav-link" data-page="page-menu" onclick="switchPage('page-menu')">Menu</button>
+      <button class="nav-link" data-page="page-about" onclick="switchPage('page-about')"><span class="full">About &amp; </span>Contact</button>
+    </nav>
+    <button class="cart-btn" onclick="openCart()" aria-label="Open cart">
+      🛒<span class="cart-badge" id="cart-badge">0</span>
+    </button>
+  </div>
+</header>
+ 
+<main>
+ 
+  <!-- HOME -->
+  <section id="page-home" class="page active">
+    <div class="hero">
+      <div class="ticket-field" aria-hidden="true">
+        <div class="ticket t1">KING KOTA<b>R45</b></div>
+        <div class="ticket t2">FRENCH TOAST WAFFLE<b>R28</b></div>
+        <div class="ticket t3">MEGA MUNCH BURGER<b>R80</b></div>
+        <div class="ticket t4">SPICED CHAI LATTE<b>R30</b></div>
+        <div class="ticket t5">MUNCH BUNNY CHOW<b>R45</b></div>
+        <div class="ticket t6">MIXED GRILL<b>R185</b></div>
+      </div>
+      <div class="hero-inner">
+        <p class="hero-eyebrow">Mankweng Township</p>
+        <h1 class="hero-title">the munch</h1>
+        <p class="hero-slogan">munch and get munched</p>
+        <p class="hero-desc">the munch is a vibrant, modern restaurant located in Mankweng Township, dedicated to serving delicious, freshly prepared meals that bring people together.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="switchPage('page-menu')">Order Now</button>
+          <a class="btn btn-ghost" href="tel:+27645364352">Call Us</a>
+        </div>
+        <div class="hero-hours">
+          <span class="hours-status" id="hero-hours-status">—</span>
+          <span id="hero-hours-text">Loading hours…</span>
+        </div>
+      </div>
+    </div>
+ 
+    <section class="popular-section">
+      <div class="ribbon">fan favourites</div>
+      <div class="popular-grid" id="popular-grid"></div>
+      <p class="center"><button class="btn btn-outline" onclick="switchPage('page-menu')">View Full Menu →</button></p>
+    </section>
+  </section>
+ 
+  <!-- MENU -->
+  <section id="page-menu" class="page">
+    <div class="menu-header">
+      <h1>Our Menu</h1>
+      <p>Pick your options, then add each item to your order.</p>
+      <span class="est-legend">~R price = estimated, please confirm exact amount</span>
+    </div>
+    <nav class="cat-tabs" id="cat-tabs" aria-label="Menu categories"></nav>
+    <div class="menu-categories" id="menu-categories"></div>
+  </section>
+ 
+  <!-- ABOUT & CONTACT -->
+  <section id="page-about" class="page">
+    <div class="about-wrap">
+      <h1>About &amp; Contact</h1>
+      <p class="about-text">the munch is a vibrant, modern restaurant located in Mankweng Township, dedicated to serving delicious, freshly prepared meals that bring people together.</p>
+      <div class="contact-grid">
+        <div class="contact-card">
+          <h3>Visit Us</h3>
+          <p>3022 Apollo Street, Mamotintane, Mankweng, 0727</p>
+          <iframe title="the munch location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+            src="https://www.google.com/maps?q=3022+Apollo+Street,+Mamotintane,+Mankweng,+0727&output=embed"></iframe>
+        </div>
+        <div class="contact-card">
+          <h3>Get in Touch</h3>
+          <a class="contact-link" href="tel:+27645364352">📞 064 536 4352</a>
+          <a class="contact-link" href="https://wa.me/27645364352" target="_blank" rel="noopener">💬 Chat on WhatsApp</a>
+          <a class="contact-link" href="https://www.instagram.com/themunch.munch" target="_blank" rel="noopener">📸 @themunch.munch</a>
+        </div>
+        <div class="contact-card">
+          <h3>Hours</h3>
+          <div id="hours-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+ 
+</main>
+ 
+<footer>
+  <span class="foot-brand">the munch</span>
+  <p>3022 Apollo Street, Mamotintane, Mankweng, 0727 · 064 536 4352</p>
+  <p style="margin-top:6px;"><a href="https://www.instagram.com/themunch.munch" target="_blank" rel="noopener">@themunch.munch</a> on Instagram</p>
+  <p style="margin-top:6px;">© <span id="year"></span> the munch. munch and get munched.</p>
+</footer>
+ 
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<aside class="cart-drawer" id="cart-drawer" aria-label="Your order">
+  <div class="cart-header">
+    <h3>Your Order</h3>
+    <button onclick="closeCart()" aria-label="Close cart">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items"></div>
+  <div class="cart-footer">
+    <div class="cart-total-row"><span>Total</span><span id="cart-total">R0</span></div>
+    <input id="order-name" placeholder="Your name" />
+    <textarea id="order-notes" rows="2" placeholder="Notes (optional)"></textarea>
+    <button class="btn btn-primary btn-block" onclick="sendOrder()">Send Order via WhatsApp</button>
+    <a class="btn btn-ghost btn-block" href="tel:+27645364352">Or Call to Order</a>
+  </div>
+</aside>
+ 
+<div class="mobile-cart-bar" id="mobile-cart-bar" onclick="openCart()">
+  <span id="mobile-cart-summary">0 items · R0</span>
+  <span class="arrow">View Cart →</span>
+</div>
+ 
+<script>
+(function(){
+  "use strict";
+ 
+  /* ===================== MENU DATA ===================== */
+  // Items with a fixed "price" need no selection.
+  // Items with "options" require the customer to pick one (options[0] is default/pre-selected).
+  // Items with "flavorChoices" have a cosmetic flavor pick that does NOT change price.
+  // "estimated:true" (on an item or an option) means the source list gave a price RANGE, not
+  // an exact figure — we picked a reasonable number inside that range so the cart can total up
+  // real orders today. Search for "estimated" below to find and edit every one of these.
+  var MENU = {
+    bakery: {
+      label: "Bakery, Sweet Treats & Condiments",
+      subcategories: {
+        baked: {
+          label: "Fresh Baked",
+          items: [
+            { name: "Munch Bun", price: 10 },
+            { name: "Munch Bread", price: 12 },
+            { name: "Giant Scone", price: 15 },
+            { name: "Croissant", price: 25 },
+            { name: "Cinnamon Roll", price: 25 },
+            { name: "Assorted Muffins", price: 30 }
+          ]
+        },
+        waffles: {
+          label: "Waffles",
+          items: [
+            { name: "Waffles", options: [
+              { label: "Plain", price: 15 },
+              { label: "Choc Chip", price: 20 },
+              { label: "French Toast", price: 28 }
+            ]}
+          ]
+        },
+        sweet: {
+          label: "Ice Cream & Sweet Treats",
+          items: [
+            { name: "Ice Cream", options: [
+              { label: "180ml", price: 15 },
+              { label: "250ml", price: 20 },
+              { label: "Oreo", price: 25 }
+            ]},
+            { name: "Waffle & Ice Cream", options: [
+              { label: "Plain", price: 25 },
+              { label: "French Toast", price: 30 }
+            ]},
+            { name: "Cake & Ice Cream Trifle", price: 35 }
+          ]
+        },
+        condiments: {
+          label: "Condiments (Add-on)",
+          note: "Source gave a R5–R10 range for this whole group — exact per-item prices below are estimates.",
+          items: [
+            { name: "Syrup", price: 5, estimated: true },
+            { name: "Crushed Oreo", price: 6, estimated: true },
+            { name: "Chocolate Sauce", price: 8, estimated: true },
+            { name: "Caramel Sauce", price: 8, estimated: true },
+            { name: "Bar One Sauce", price: 8, estimated: true },
+            { name: "Blueberry Sauce", price: 10, estimated: true },
+            { name: "Strawberry Sauce", price: 10, estimated: true }
+          ]
+        }
+      }
+    },
+    drinks: {
+      label: "Hot & Cold Drinks",
+      subcategories: {
+        coffee: {
+          label: "Coffee & Espresso",
+          items: [
+            { name: "Espresso", options: [
+              { label: "Single", price: 10 },
+              { label: "Double", price: 16 }
+            ]},
+            { name: "Americano", price: 28 },
+            { name: "Cappuccino", options: [
+              { label: "Short", price: 30 },
+              { label: "Tall", price: 35 }
+            ]},
+            { name: "Hot Chocolate", options: [
+              { label: "Short", price: 30 },
+              { label: "Tall", price: 35 }
+            ]},
+            { name: "White Hot Chocolate", options: [
+              { label: "Short", price: 32 },
+              { label: "Tall", price: 35 }
+            ]},
+            { name: "Cafe Mocha", options: [
+              { label: "Short", price: 35 },
+              { label: "Tall", price: 40 }
+            ]},
+            { name: "Cafe Latte", options: [
+              { label: "Short", price: 27 },
+              { label: "Tall", price: 32 }
+            ]},
+            { name: "Flavoured Latte", flavorChoices: ["Caramel","Salted Caramel","Hazelnut","Vanilla"], options: [
+              { label: "Short", price: 36 },
+              { label: "Tall", price: 40 }
+            ]},
+            { name: "Spiced Chai Latte", options: [
+              { label: "Short", price: 30 },
+              { label: "Tall", price: 35 }
+            ]}
+          ]
+        },
+        tea: {
+          label: "Tea",
+          items: [
+            { name: "Tea", flavorChoices: ["Rooibos","Five Roses"], price: 15 }
+          ]
+        },
+        cold: {
+          label: "Cold Drinks",
+          note: "Source gave a R10–R18 range for this whole group — exact per-item prices below are estimates.",
+          items: [
+            { name: "Water", price: 10, estimated: true },
+            { name: "Liqui Fruit", price: 12, estimated: true },
+            { name: "Krush", price: 12, estimated: true },
+            { name: "Coca-Cola", price: 15, estimated: true },
+            { name: "Lipton Ice Tea", price: 16, estimated: true },
+            { name: "Powerade", price: 18, estimated: true }
+          ]
+        },
+        milkshakes: {
+          label: "Milkshakes",
+          note: "Source gave a range (Short R30–R40, Tall R35–R45) — sizes below are estimates within that range.",
+          items: [
+            { name: "Milkshake", flavorChoices: ["Strawberry","Salted Caramel","Passion Fruit","Blueberry","Lime & Watermelon","Chocolate","Vanilla","Oreo","Coffee","Spiced Chai","Mocha"], options: [
+              { label: "Short", price: 35, estimated: true },
+              { label: "Tall", price: 40, estimated: true }
+            ]}
+          ]
+        },
+        freezo: {
+          label: "Iced Latte / Freezo",
+          note: "Source gave one R30–R45 range across all three flavors — prices below are estimates.",
+          items: [
+            { name: "Iced Latte / Freezo", options: [
+              { label: "Coffee", price: 30, estimated: true },
+              { label: "Mocha", price: 38, estimated: true },
+              { label: "Spiced Chai", price: 45, estimated: true }
+            ]}
+          ]
+        }
+      }
+    },
+    meals: {
+      label: "Meals & Savory",
+      addOnNote: "Add Chips, Juice or Soda to any meal below — add-on prices are placeholders (none were given in the source), edit MEAL_ADDONS to set your real prices.",
+      subcategories: {
+        subs: {
+          label: "Sub Bread",
+          items: [
+            { name: "Sausage & Cheese Sub", price: 65 },
+            { name: "Fillet & Cheese Sub", price: 75 },
+            { name: "Steak & Cheese Sub", price: 80 }
+          ]
+        },
+        croissants: {
+          label: "Savory Croissants",
+          items: [
+            { name: "Ham & Cheese Croissant", price: 48 },
+            { name: "Bacon & Egg Croissant", price: 55 }
+          ]
+        },
+        quesadilla: {
+          label: "Quesadilla",
+          items: [
+            { name: "Chicken Quesadilla", price: 33 },
+            { name: "Beef Quesadilla", price: 35 }
+          ]
+        },
+        burgers: {
+          label: "Burgers",
+          items: [
+            { name: "Cheese Burger", price: 35 },
+            { name: "Munch Burger", price: 45 },
+            { name: "Mega Munch Burger", price: 80 }
+          ]
+        },
+        kota: {
+          label: "Kota",
+          items: [
+            { name: "Lad Kota", price: 20, rank: 1 },
+            { name: "Prince Kota", price: 35, rank: 2 },
+            { name: "Queen Kota", price: 40, rank: 3 },
+            { name: "King Kota", price: 45, rank: 4 },
+            { name: "Emperor Kota", price: 55, rank: 5 },
+            { name: "Village Kota", price: 110, rank: 6 }
+          ]
+        },
+        bunny: {
+          label: "Bunny Chow",
+          items: [
+            { name: "Munch Bunny Chow", price: 45 }
+          ]
+        },
+        meaty: {
+          label: "It's Meaty",
+          items: [
+            { name: "Wings", options: [
+              { label: "4 pc", price: 35 },
+              { label: "8 pc", price: 60 }
+            ]},
+            { name: "Pork Ribs", options: [
+              { label: "300g", price: 75 },
+              { label: "500g", price: 105 }
+            ]},
+            { name: "Ribs & Wings Combo", note: "Two tiers estimated from the given R120–R165 range.", options: [
+              { label: "Small Sharing", price: 120, estimated: true },
+              { label: "Large Sharing", price: 165, estimated: true }
+            ]},
+            { name: "Mixed Grill", price: 185 }
+          ]
+        },
+        fries: {
+          label: "Fries",
+          items: [
+            { name: "Regular Fries", options: [
+              { label: "Small", price: 15 },
+              { label: "Medium", price: 25 },
+              { label: "Large", price: 35 }
+            ]},
+            { name: "Crowned Fries – Bacon", price: 30 },
+            { name: "Crowned Fries – Chicken", price: 35 }
+          ]
+        }
+      }
+    },
+    combos: {
+      label: "Combos",
+      subcategories: {
+        forOne: {
+          label: "For One",
+          items: [
+            { name: "Cheese Burger Combo", price: 120 },
+            { name: "Beef Quesadilla Combo", price: 120 },
+            { name: "Chicken Quesadilla Combo", price: 145 }
+          ]
+        },
+        sharing: {
+          label: "Sharing",
+          items: [
+            { name: "Cheese Burger Combo (Sharing)", price: 210 },
+            { name: "Steak and Cheese Combo (Sharing)", price: 235 },
+            { name: "Quesadilla Combo (Sharing)", price: 255 }
+          ]
+        },
+        extras: {
+          label: "Extras (Add-on)",
+          note: "Source gave a R5–R55 range for this whole group — exact per-item prices below are estimates.",
+          items: [
+            { name: "Atchaar", price: 5, estimated: true },
+            { name: "Jalapeño", price: 6, estimated: true },
+            { name: "Tomato", price: 6, estimated: true },
+            { name: "Onion", price: 6, estimated: true },
+            { name: "Extra Sauce", price: 8, estimated: true },
+            { name: "Pineapple", price: 10, estimated: true },
+            { name: "Extra Cheese", price: 15, estimated: true },
+            { name: "Extra Egg", price: 15, estimated: true },
+            { name: "Avocado", price: 18, estimated: true },
+            { name: "Extra Meat", price: 35, estimated: true }
+          ]
+        }
+      }
+    }
+  };
+ 
+  var MEAL_ADDONS = [
+    { label: "Chips", price: 15, estimated: true },
+    { label: "Juice", price: 12, estimated: true },
+    { label: "Soda", price: 15, estimated: true }
+  ];
+ 
+  var POPULAR = [
+    { name: "King Kota", price: 45, blurb: "A loaded township classic." },
+    { name: "Munch Burger", price: 45, blurb: "Our signature house burger." },
+    { name: "Waffles – French Toast", price: 28, blurb: "Golden waffles, French toast style." },
+    { name: "Munch Bunny Chow", price: 45, blurb: "Curry-filled bread, done our way." }
+  ];
+ 
+  // Real hours, pulled from the munch's Google Business listing.
+  var HOURS = {
+    0:{ closed:true },       // Sunday
+    1:{ open:8, close:18 },  // Monday
+    2:{ open:8, close:18 },  // Tuesday
+    3:{ open:8, close:18 },  // Wednesday
+    4:{ open:8, close:18 },  // Thursday
+    5:{ open:8, close:18 },  // Friday
+    6:{ open:9, close:18 }   // Saturday
+  };
+  var DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  var WHATSAPP_NUMBER = "27645364352"; // 064 536 4352 in international format, no + or spaces
+ 
+  /* ===================== STATE ===================== */
+  var cart = [];
+ 
+  /* ===================== HELPERS ===================== */
+  function priceLabel(price, estimated){ return (estimated ? "~R" : "R") + price; }
+ 
+  function formatHour(h){
+    var period = h >= 12 ? "PM" : "AM";
+    var hh = h % 12; if (hh === 0) hh = 12;
+    return hh + ":00 " + period;
+  }
+ 
+  /* ===================== RENDER: NAV / PAGES ===================== */
+  function switchPage(pageId){
+    document.querySelectorAll(".page").forEach(function(p){ p.classList.remove("active"); });
+    document.getElementById(pageId).classList.add("active");
+    document.querySelectorAll(".nav-link").forEach(function(l){
+      l.classList.toggle("active", l.dataset.page === pageId);
+    });
+    window.scrollTo({ top: 0, behavior: "auto" });
+    closeCart();
+  }
+  window.switchPage = switchPage;
+ 
+  function showCategory(catKey){
+    document.querySelectorAll(".menu-category").forEach(function(el){
+      el.classList.toggle("active", el.id === "cat-" + catKey);
+    });
+    document.querySelectorAll(".cat-tab-btn").forEach(function(btn){
+      btn.classList.toggle("active", btn.dataset.cat === catKey);
+    });
+    var tabs = document.getElementById("cat-tabs");
+    if (tabs) tabs.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+ 
+  /* ===================== RENDER: MENU ===================== */
+  function renderCatTabs(){
+    var tabs = document.getElementById("cat-tabs");
+    var html = "";
+    Object.keys(MENU).forEach(function(catKey, i){
+      html += '<button type="button" class="cat-tab-btn' + (i === 0 ? " active" : "") + '" data-cat="' + catKey + '">' + MENU[catKey].label + "</button>";
+    });
+    tabs.innerHTML = html;
+  }
+ 
+  function rankDots(rank){
+    if (!rank) return "";
+    var out = '<span class="rank-dots" aria-hidden="true">';
+    for (var i = 1; i <= 6; i++){
+      out += '<span class="' + (i <= rank ? "filled" : "") + '"></span>';
+    }
+    return out + "</span>";
+  }
+ 
+  function renderItemCard(catKey, subKey, idx, item){
+    var parts = [];
+    parts.push('<div class="item-card">');
+    parts.push('<div class="item-top"><h4 class="item-name">' + item.name + rankDots(item.rank) + "</h4>");
+    if (!item.options){
+      parts.push('<span class="item-price">' + priceLabel(item.price, item.estimated) + "</span>");
+    }
+    parts.push("</div>");
+    if (item.note){
+      parts.push('<span class="item-note">' + item.note + "</span>");
+    }
+    if (item.flavorChoices){
+      parts.push('<select class="flavor-select" aria-label="Flavor for ' + item.name + '">');
+      item.flavorChoices.forEach(function(f, i){
+        parts.push('<option value="' + i + '">' + f + "</option>");
+      });
+      parts.push("</select>");
+    }
+    if (item.options){
+      parts.push('<div class="option-row">');
+      item.options.forEach(function(o, i){
+        parts.push('<button type="button" class="opt-pill' + (i === 0 ? " selected" : "") + '" data-idx="' + i + '">' +
+          o.label + " · " + priceLabel(o.price, o.estimated) + "</button>");
+      });
+      parts.push("</div>");
+    }
+    if (catKey === "meals"){
+      parts.push('<div class="addon-row">');
+      MEAL_ADDONS.forEach(function(a, i){
+        parts.push('<label class="addon-chk"><input type="checkbox" data-idx="' + i + '"> Add ' + a.label + " +" + priceLabel(a.price, a.estimated) + "</label>");
+      });
+      parts.push("</div>");
+    }
+    parts.push('<button type="button" class="add-btn" data-cat="' + catKey + '" data-sub="' + subKey + '" data-idx="' + idx + '">Add to Cart</button>');
+    parts.push("</div>");
+    return parts.join("");
+  }
+ 
+  function renderMenu(){
+    var container = document.getElementById("menu-categories");
+    var html = "";
+    var first = true;
+    Object.keys(MENU).forEach(function(catKey){
+      var cat = MENU[catKey];
+      html += '<div class="menu-category' + (first ? " active" : "") + '" id="cat-' + catKey + '">';
+      first = false;
+      html += '<div class="ribbon">' + cat.label.toLowerCase() + "</div>";
+      if (cat.addOnNote){
+        html += '<p class="sub-note" style="margin-bottom:20px;">' + cat.addOnNote + "</p>";
+      }
+      Object.keys(cat.subcategories).forEach(function(subKey){
+        var sub = cat.subcategories[subKey];
+        html += '<div class="menu-subcategory">';
+        html += '<h3 class="sub-title">' + sub.label + "</h3>";
+        if (sub.note) html += '<span class="sub-note">' + sub.note + "</span>";
+        html += '<div class="items-grid">';
+        sub.items.forEach(function(item, i){
+          html += renderItemCard(catKey, subKey, i, item);
+        });
+        html += "</div></div>";
+      });
+      html += "</div>";
+    });
+    container.innerHTML = html;
+  }
+ 
+  function renderPopular(){
+    var grid = document.getElementById("popular-grid");
+    var html = "";
+    POPULAR.forEach(function(p){
+      html += '<div class="pop-card"><h4>' + p.name + '</h4><p>' + p.blurb + '</p>' +
+        '<span class="pop-price">R' + p.price + '</span>' +
+        '<button type="button" class="quick-add-btn" data-name="' + p.name + '" data-price="' + p.price + '">Add to Cart</button></div>';
+    });
+    grid.innerHTML = html;
+  }
+ 
+  /* ===================== HOURS WIDGET ===================== */
+  function renderHours(){
+    var now = new Date();
+    var day = now.getDay();
+    var hourDec = now.getHours() + now.getMinutes() / 60;
+    var today = HOURS[day];
+    var isOpen = !today.closed && hourDec >= today.open && hourDec < today.close;
+ 
+    var statusEl = document.getElementById("hero-hours-status");
+    statusEl.textContent = isOpen ? "Open Now" : "Closed Now";
+    statusEl.classList.toggle("open", isOpen);
+    statusEl.classList.toggle("closed", !isOpen);
+    document.getElementById("hero-hours-text").textContent = today.closed
+      ? "Closed today (" + DAY_NAMES[day] + ")"
+      : "Today (" + DAY_NAMES[day] + "): " + formatHour(today.open) + " – " + formatHour(today.close);
+ 
+    var list = document.getElementById("hours-list");
+    var html = "";
+    DAY_NAMES.forEach(function(d, i){
+      var h = HOURS[i];
+      html += '<div class="hours-row' + (i === day ? " today" : "") + '"><span>' + d + "</span><span>" +
+        (h.closed ? "Closed" : formatHour(h.open) + " – " + formatHour(h.close)) + "</span></div>";
+    });
+    list.innerHTML = html;
+  }
+ 
+  /* ===================== CART ===================== */
+  function pulseBadge(){
+    var b = document.getElementById("cart-badge");
+    b.classList.remove("pulse");
+    void b.offsetWidth;
+    b.classList.add("pulse");
+  }
+ 
+  function addToCart(catKey, subKey, idx, card){
+    var item = MENU[catKey].subcategories[subKey].items[idx];
+    var label = item.name;
+    var unitPrice = item.price || 0;
+    var estimated = !!item.estimated;
+ 
+    if (item.options){
+      var selPill = card.querySelector(".opt-pill.selected") || card.querySelector(".opt-pill");
+      var oi = +selPill.dataset.idx;
+      var opt = item.options[oi];
+      unitPrice = opt.price;
+      estimated = estimated || !!opt.estimated;
+      label += " (" + opt.label + ")";
+    }
+    if (item.flavorChoices){
+      var sel = card.querySelector(".flavor-select");
+      label += " – " + item.flavorChoices[+sel.value];
+    }
+ 
+    var addOns = [];
+    if (catKey === "meals"){
+      card.querySelectorAll(".addon-chk input:checked").forEach(function(chk){
+        var ai = +chk.dataset.idx;
+        addOns.push(MEAL_ADDONS[ai]);
+        unitPrice += MEAL_ADDONS[ai].price;
+        estimated = estimated || !!MEAL_ADDONS[ai].estimated;
+      });
+    }
+    pushCartLine(label, unitPrice, addOns, estimated);
+  }
+ 
+  function quickAdd(name, price){
+    pushCartLine(name, price, [], false);
+  }
+  window.quickAdd = quickAdd;
+ 
+  function pushCartLine(label, unitPrice, addOns, estimated){
+    var addOnKey = addOns.map(function(a){ return a.label; }).join(",");
+    var existing = cart.filter(function(c){ return c.label === label && c.addOnKey === addOnKey; })[0];
+    if (existing){ existing.qty += 1; }
+    else { cart.push({ label: label, unitPrice: unitPrice, qty: 1, addOns: addOns, addOnKey: addOnKey, estimated: estimated }); }
+    renderCart();
+    pulseBadge();
+  }
+ 
+  function updateQty(i, delta){
+    if (!cart[i]) return;
+    cart[i].qty += delta;
+    if (cart[i].qty <= 0) cart.splice(i, 1);
+    renderCart();
+  }
+ 
+  function removeItem(i){
+    cart.splice(i, 1);
+    renderCart();
+  }
+ 
+  function cartTotal(){
+    return cart.reduce(function(sum, c){ return sum + c.unitPrice * c.qty; }, 0);
+  }
+  function cartCount(){
+    return cart.reduce(function(sum, c){ return sum + c.qty; }, 0);
+  }
+ 
+  function renderCart(){
+    var list = document.getElementById("cart-items");
+    if (cart.length === 0){
+      list.innerHTML = '<p class="empty-cart">Your cart is empty — add something delicious.</p>';
+    } else {
+      var html = "";
+      cart.forEach(function(c, i){
+        html += '<div class="cart-line"><div>';
+        html += '<span class="cart-line-name">' + c.label + "</span>";
+        if (c.addOns.length){
+          html += '<span class="cart-line-addons">+ ' + c.addOns.map(function(a){ return a.label; }).join(", ") + "</span>";
+        }
+        html += '<span class="cart-line-price">' + (c.estimated ? "~" : "") + "R" + c.unitPrice + " × " + c.qty + " = " + (c.estimated ? "~" : "") + "R" + (c.unitPrice * c.qty) + "</span>";
+        html += "</div><div class=\"cart-line-actions\">";
+        html += '<button type="button" class="qty-btn dec" data-i="' + i + '">−</button>';
+        html += "<span>" + c.qty + "</span>";
+        html += '<button type="button" class="qty-btn inc" data-i="' + i + '">+</button>';
+        html += '<button type="button" class="remove-btn" data-i="' + i + '">✕</button>';
+        html += "</div></div>";
+      });
+      list.innerHTML = html;
+    }
+    var total = cartTotal();
+    var count = cartCount();
+    document.getElementById("cart-total").textContent = "R" + total;
+    document.getElementById("cart-badge").textContent = count;
+    document.getElementById("mobile-cart-summary").textContent = count + (count === 1 ? " item · R" : " items · R") + total;
+    document.getElementById("mobile-cart-bar").classList.toggle("visible", count > 0);
+  }
+ 
+  function openCart(){
+    document.getElementById("cart-drawer").classList.add("show");
+    document.getElementById("cart-overlay").classList.add("show");
+  }
+  window.openCart = openCart;
+  function closeCart(){
+    document.getElementById("cart-drawer").classList.remove("show");
+    document.getElementById("cart-overlay").classList.remove("show");
+  }
+  window.closeCart = closeCart;
+ 
+  function sendOrder(){
+    if (cart.length === 0){
+      alert("Your cart is empty — add something first.");
+      return;
+    }
+    var name = document.getElementById("order-name").value.trim();
+    var notes = document.getElementById("order-notes").value.trim();
+    var msg = "Hi the munch! I'd like to place an order:\n\n";
+    cart.forEach(function(c){
+      msg += c.qty + "x " + c.label;
+      if (c.addOns.length) msg += " (+" + c.addOns.map(function(a){ return a.label; }).join(", ") + ")";
+      msg += " – " + (c.estimated ? "~" : "") + "R" + (c.unitPrice * c.qty) + "\n";
+    });
+    msg += "\nTotal: " + (cart.some(function(c){return c.estimated;}) ? "~" : "") + "R" + cartTotal() + "\n";
+    if (name) msg += "\nName: " + name;
+    if (notes) msg += "\nNotes: " + notes;
+    msg += "\n\nPickup at 3022 Apollo Street, Mamotintane, Mankweng. Thank you!";
+    var url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg);
+    window.open(url, "_blank", "noopener");
+  }
+  window.sendOrder = sendOrder;
+ 
+  /* ===================== EVENT DELEGATION ===================== */
+  function bindEvents(){
+    document.getElementById("menu-categories").addEventListener("click", function(e){
+      var pill = e.target.closest(".opt-pill");
+      if (pill){
+        var row = pill.parentElement;
+        row.querySelectorAll(".opt-pill").forEach(function(p){ p.classList.remove("selected"); });
+        pill.classList.add("selected");
+        return;
+      }
+      var btn = e.target.closest(".add-btn");
+      if (btn){
+        addToCart(btn.dataset.cat, btn.dataset.sub, +btn.dataset.idx, btn.closest(".item-card"));
+      }
+    });
+ 
+    document.getElementById("popular-grid").addEventListener("click", function(e){
+      var btn = e.target.closest(".quick-add-btn");
+      if (btn) quickAdd(btn.dataset.name, +btn.dataset.price);
+    });
+ 
+    document.getElementById("cart-items").addEventListener("click", function(e){
+      var inc = e.target.closest(".qty-btn.inc");
+      var dec = e.target.closest(".qty-btn.dec");
+      var rem = e.target.closest(".remove-btn");
+      if (inc) updateQty(+inc.dataset.i, 1);
+      if (dec) updateQty(+dec.dataset.i, -1);
+      if (rem) removeItem(+rem.dataset.i);
+    });
+ 
+    document.getElementById("cat-tabs").addEventListener("click", function(e){
+      var btn = e.target.closest(".cat-tab-btn");
+      if (btn) showCategory(btn.dataset.cat);
+    });
+  }
+ 
+  /* ===================== INIT ===================== */
+  document.addEventListener("DOMContentLoaded", function(){
+    document.getElementById("year").textContent = new Date().getFullYear();
+    renderCatTabs();
+    renderMenu();
+    renderPopular();
+    renderHours();
+    renderCart();
+    bindEvents();
+    setInterval(renderHours, 60000);
+  });
+})();
+</script>
+</body>
+</html>
